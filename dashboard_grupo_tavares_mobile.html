@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Alinhamento - Fechamento Mensal | Grupo Tavares</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --black: #000000;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.03);
+    --text: #f0f0f0;
+    --muted: #777;
+    --muted2: #444;
+    --nao: #555;
+    --analise: #c8a84b;
+    --pendencia: #c0392b;
+    --concluido: #27ae60;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html { font-size: 16px; }
+
+  body {
+    background-color: var(--black);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: rgba(12,12,12,0.98);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .header-left { display: flex; flex-direction: column; gap: 2px; }
+
+  .header-titles h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(0.8rem, 3.5vw, 1.1rem);
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .header-titles p {
+    font-size: clamp(0.55rem, 2vw, 0.65rem);
+    color: var(--muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .header-badge {
+    text-align: center;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 8px 14px;
+    flex-shrink: 0;
+    margin-left: 12px;
+  }
+
+  .header-badge span {
+    display: block;
+    font-size: 0.52rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  .header-badge strong {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+  }
+
+  /* ─── CONTENT ─── */
+  .content {
+    padding: 16px 16px 48px;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  /* ─── KPI GRID ─── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi {
+    background: rgba(14,14,14,0.95);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .kpi.nao::after       { background: var(--nao); }
+  .kpi.analise::after   { background: var(--analise); }
+  .kpi.pendencia::after { background: var(--pendencia); }
+  .kpi.concluido::after { background: var(--concluido); }
+
+  .kpi-label {
+    font-size: 0.58rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .kpi.nao .kpi-label       { color: #888; }
+  .kpi.analise .kpi-label   { color: var(--analise); }
+  .kpi.pendencia .kpi-label { color: #e74c3c; }
+  .kpi.concluido .kpi-label { color: #2ecc71; }
+
+  .kpi-value {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(2rem, 8vw, 2.8rem);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .kpi-sub {
+    margin-top: 4px;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: rgba(14,14,14,0.95);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 16px;
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-title::before {
+    content: '';
+    width: 3px; height: 11px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  /* ─── DONUT ─── */
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .donut-canvas-wrap {
+    flex-shrink: 0;
+    width: 120px;
+    height: 120px;
+  }
+
+  .legend {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  .legend-val {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+    margin-left: auto;
+    font-size: 0.8rem;
+  }
+
+  /* ─── BAR CHART ─── */
+  .bar-wrap { position: relative; height: 200px; }
+
+  /* ─── ASSESSORES CARDS (mobile table replacement) ─── */
+  .assessor-card {
+    background: rgba(18,18,18,0.95);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 14px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .assessor-card:last-child { margin-bottom: 0; }
+
+  .assessor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .assessor-rank-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem;
+    font-weight: 800;
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .rank-badge.gold   { background: rgba(200,168,75,.15); color: #c8a84b; }
+  .rank-badge.silver { background: rgba(180,180,180,.1); color: #bbb; }
+  .rank-badge.bronze { background: rgba(141,110,99,.15); color: #a1887f; }
+
+  .aname {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #fff;
+  }
+
+  .pct-badge {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: rgba(255,255,255,0.75);
+  }
+
+  /* progress bar */
+  .prog-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .prog-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.25), rgba(255,255,255,0.7));
+    transition: width .6s ease;
+  }
+
+  /* pills row */
+  .pills-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .pill-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px;
+    padding: 4px 8px;
+  }
+
+  .pill-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .pill-label {
+    font-size: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+  }
+
+  .pill-num {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  .pill-num.nao      { color: #777; }
+  .pill-num.analise  { color: #c8a84b; }
+  .pill-num.pend     { color: #e74c3c; }
+  .pill-num.ok       { color: #2ecc71; }
+
+  footer {
+    text-align: center;
+    padding: 20px 16px;
+    border-top: 1px solid var(--border2);
+    font-size: 0.58rem;
+    color: var(--muted2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* ─── DESKTOP overrides ─── */
+  @media (min-width: 640px) {
+    .content { padding: 24px 28px 60px; }
+
+    .kpi-grid {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi { padding: 20px 18px; }
+
+    .kpi-value { font-size: 2.8rem; }
+
+    .charts-row {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 14px;
+    }
+
+    .charts-row .card { margin-bottom: 0; }
+
+    .donut-canvas-wrap { width: 160px; height: 160px; }
+
+    .donut-wrap { flex-direction: column; gap: 14px; }
+
+    .legend { flex-direction: row; flex-wrap: wrap; gap: 10px; }
+
+    .bar-wrap { height: 230px; }
+
+    .assessors-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .assessor-card { margin-bottom: 0; }
+  }
+
+  @media (min-width: 900px) {
+    .charts-row { grid-template-columns: 320px 1fr; }
+    .assessors-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="header-titles">
+      <h1>Alinhamento — Fechamento Mensal (Fev/26)</h1>
+      <p>Assessoria · Acompanhamento de Lojas</p>
+    </div>
+  </div>
+  <div class="header-badge">
+    <span>Lojas</span>
+    <strong>109</strong>
+  </div>
+</header>
+
+<div class="content">
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi nao">
+      <span class="kpi-label">Não Iniciadas</span>
+      <div class="kpi-value">14</div>
+      <div class="kpi-sub">sem conferência</div>
+    </div>
+    <div class="kpi analise">
+      <span class="kpi-label">Em Análise</span>
+      <div class="kpi-value">7</div>
+      <div class="kpi-sub">em andamento</div>
+    </div>
+    <div class="kpi pendencia">
+      <span class="kpi-label">Pendências</span>
+      <div class="kpi-value">16</div>
+      <div class="kpi-sub">aguardando resolução</div>
+    </div>
+    <div class="kpi concluido">
+      <span class="kpi-label">Concluídas</span>
+      <div class="kpi-value">72</div>
+      <div class="kpi-sub">de 109 lojas totais</div>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-title">Distribuição Geral</div>
+      <div class="donut-wrap">
+        <div class="donut-canvas-wrap">
+          <canvas id="donutChart"></canvas>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#555"></div>
+            Não Iniciadas
+            <span class="legend-val">14</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#c8a84b"></div>
+            Em Análise
+            <span class="legend-val">7</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#c0392b"></div>
+            Pendências
+            <span class="legend-val">16</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#27ae60"></div>
+            Concluídas
+            <span class="legend-val">72</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Lojas por Assessor e Status</div>
+      <div class="bar-wrap">
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assessores -->
+  <div class="card" style="margin-bottom:0">
+    <div class="card-title">Detalhe por Assessor — por Progresso</div>
+    <div class="assessors-grid" id="assessorsGrid"></div>
+  </div>
+
+</div>
+
+<footer>Grupo Tavares · Assessoria · Fevereiro 2026</footer>
+
+<script>
+Chart.defaults.color = '#555';
+
+const data = [
+  { assessor:"Fabiana",   nao:4, analise:2, pendencia:1, concluido:9,  prog:0.5625 },
+  { assessor:"Caique",    nao:4, analise:1, pendencia:3, concluido:8,  prog:0.50   },
+  { assessor:"Guilherme", nao:0, analise:0, pendencia:3, concluido:12, prog:0.80   },
+  { assessor:"Ana Paula", nao:4, analise:1, pendencia:4, concluido:7,  prog:0.4375 },
+  { assessor:"Alex",      nao:1, analise:0, pendencia:2, concluido:12, prog:0.80   },
+  { assessor:"Bianca",    nao:0, analise:1, pendencia:2, concluido:13, prog:0.8125 },
+  { assessor:"Erildo",    nao:1, analise:2, pendencia:1, concluido:11, prog:0.7333 },
+];
+
+const sorted = [...data].sort((a,b) => b.prog - a.prog);
+
+// ── Donut ──
+new Chart(document.getElementById('donutChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Não Iniciadas','Em Análise','Pendências','Concluídas'],
+    datasets: [{
+      data: [14,7,16,72],
+      backgroundColor: ['#555','#c8a84b','#c0392b','#27ae60'],
+      borderWidth: 0,
+      hoverOffset: 8,
+    }]
+  },
+  options: {
+    cutout: '70%',
+    plugins: { legend: { display: false } },
+    layout: { padding: 4 }
+  }
+});
+
+// ── Bar ──
+const barOrder = [...sorted];
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: barOrder.map(d => d.assessor),
+    datasets: [
+      { label:'Concluídas',    data:barOrder.map(d=>d.concluido), backgroundColor:'#27ae60', borderRadius:3, borderSkipped:false },
+      { label:'Pendências',    data:barOrder.map(d=>d.pendencia), backgroundColor:'#c0392b', borderRadius:3, borderSkipped:false },
+      { label:'Em Análise',    data:barOrder.map(d=>d.analise),   backgroundColor:'#c8a84b', borderRadius:3, borderSkipped:false },
+      { label:'Não Iniciadas', data:barOrder.map(d=>d.nao),       backgroundColor:'#444',   borderRadius:3, borderSkipped:false },
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { stacked:true, grid:{display:false}, ticks:{color:'#555', font:{size:9}} },
+      y: { stacked:true, grid:{color:'rgba(255,255,255,0.04)'}, ticks:{color:'#555', font:{size:9}} }
+    },
+    plugins: { legend:{display:false} }
+  }
+});
+
+// ── Assessor cards ──
+const medals = ['gold','silver','bronze'];
+const grid = document.getElementById('assessorsGrid');
+
+sorted.forEach((d, i) => {
+  const pct = Math.round(d.prog * 100);
+  const medal = medals[i] || '';
+
+  const card = document.createElement('div');
+  card.className = 'assessor-card';
+  card.innerHTML = `
+    <div class="assessor-header">
+      <div class="assessor-rank-name">
+        <span class="rank-badge ${medal}">${i+1}</span>
+        <span class="aname">${d.assessor}</span>
+      </div>
+      <span class="pct-badge">${pct}%</span>
+    </div>
+    <div class="prog-bar">
+      <div class="prog-fill" style="width:${pct}%"></div>
+    </div>
+    <div class="pills-row">
+      <div class="pill-item">
+        <div class="pill-dot" style="background:#555"></div>
+        <span class="pill-label">N. In.</span>
+        <span class="pill-num nao">${d.nao}</span>
+      </div>
+      <div class="pill-item">
+        <div class="pill-dot" style="background:#c8a84b"></div>
+        <span class="pill-label">Análise</span>
+        <span class="pill-num analise">${d.analise}</span>
+      </div>
+      <div class="pill-item">
+        <div class="pill-dot" style="background:#c0392b"></div>
+        <span class="pill-label">Pend.</span>
+        <span class="pill-num pend">${d.pendencia}</span>
+      </div>
+      <div class="pill-item">
+        <div class="pill-dot" style="background:#27ae60"></div>
+        <span class="pill-label">Conc.</span>
+        <span class="pill-num ok">${d.concluido}</span>
+      </div>
+    </div>
+  `;
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>
